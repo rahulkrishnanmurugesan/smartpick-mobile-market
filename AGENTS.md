@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Data comes from the user's own external Supabase project through `src/lib/supabase.ts` (publishable URL and key only); do not enable Lovable Cloud. Why: the user forbids a second database.
+- Rows from `public.products` pass through `normalizeProduct` in `src/lib/products.ts` before the UI uses them. Why: column names in the user's table may vary.
+- Cart maths lives in pure functions in `src/lib/cart.ts`, tested in `src/test/cart.test.ts`; the cart is in-memory only. Why: demo scope, no checkout.
+- The homepage is a single route (`src/routes/index.tsx`) made of sections in `src/components/site/`. Why: the user wants no extra pages.
