@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { fallbackPhoto } from "./product-photos";
 
 export type Product = {
   id: string;
@@ -35,15 +36,16 @@ export function normalizeProduct(row: Row, index: number): Product {
   const rawStock = pick(row, ["stock", "quantity", "qty"]);
   const stock = rawStock === undefined ? NaN : Number(rawStock);
   const image = pick(row, ["image_url", "image", "img", "img_url", "photo_url", "thumbnail"]);
+  const name = String(pick(row, ["name", "title", "product_name", "model"]) ?? "Unnamed phone");
   return {
     id: String(pick(row, ["id", "product_id"]) ?? index),
-    name: String(pick(row, ["name", "title", "product_name", "model"]) ?? "Unnamed phone"),
+    name,
     brand: String(pick(row, ["brand", "company", "manufacturer"]) ?? "Unknown"),
     price: Number.isFinite(price) ? price : null,
     ram: formatSpec(pick(row, ["ram", "ram_gb", "memory"])),
     storage: formatSpec(pick(row, ["storage", "storage_gb", "rom", "internal_storage"])),
     stock: Number.isFinite(stock) ? stock : null,
-    image: image === undefined ? null : String(image),
+    image: image === undefined ? fallbackPhoto(name) : String(image),
   };
 }
 
