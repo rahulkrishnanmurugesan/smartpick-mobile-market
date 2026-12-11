@@ -9,6 +9,7 @@ const phone = (id: string, price: number | null, name = "Phone", brand = "Apple"
   price,
   ram: "8 GB",
   storage: "128 GB",
+  stock: 5,
   image: null,
 });
 
@@ -41,7 +42,7 @@ describe("products", () => {
 
   it("reads a database row into the fields the shop shows", () => {
     const p = normalizeProduct(
-      { id: 7, name: "Redmi Note 13", brand: "Redmi", price: "17999", ram: 8, storage: "256GB", image_url: "https://x/y.png" },
+      { id: 7, name: "Redmi Note 13", brand: "Redmi", price: "17999", ram: 8, storage: "256GB", stock: 35, image_url: "https://x/y.png" },
       0,
     );
     expect(p).toEqual({
@@ -51,6 +52,7 @@ describe("products", () => {
       price: 17999,
       ram: "8 GB",
       storage: "256GB",
+      stock: 35,
       image: "https://x/y.png",
     });
   });

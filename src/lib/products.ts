@@ -8,6 +8,7 @@ export type Product = {
   price: number | null;
   ram: string;
   storage: string;
+  stock: number | null;
   image: string | null;
 };
 
@@ -31,6 +32,8 @@ function formatSpec(value: unknown): string {
 export function normalizeProduct(row: Row, index: number): Product {
   const rawPrice = pick(row, ["price", "price_inr", "amount", "cost"]);
   const price = rawPrice === undefined ? NaN : Number(String(rawPrice).replace(/[^\d.]/g, ""));
+  const rawStock = pick(row, ["stock", "quantity", "qty"]);
+  const stock = rawStock === undefined ? NaN : Number(rawStock);
   const image = pick(row, ["image_url", "image", "img", "img_url", "photo_url", "thumbnail"]);
   return {
     id: String(pick(row, ["id", "product_id"]) ?? index),
@@ -39,6 +42,7 @@ export function normalizeProduct(row: Row, index: number): Product {
     price: Number.isFinite(price) ? price : null,
     ram: formatSpec(pick(row, ["ram", "ram_gb", "memory"])),
     storage: formatSpec(pick(row, ["storage", "storage_gb", "rom", "internal_storage"])),
+    stock: Number.isFinite(stock) ? stock : null,
     image: image === undefined ? null : String(image),
   };
 }

@@ -8,6 +8,7 @@ import { formatPrice, type Product } from "@/lib/products";
 export function ProductCard({ product }: { product: Product }) {
   const { add } = useCart();
   const [imageFailed, setImageFailed] = useState(false);
+  const soldOut = product.stock !== null && product.stock <= 0;
 
   return (
     <article
@@ -48,9 +49,20 @@ export function ProductCard({ product }: { product: Product }) {
         </dl>
 
         <div className="mt-auto flex flex-col gap-3 pt-1">
-          <p className="text-xl font-extrabold">{formatPrice(product.price)}</p>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <p className="text-xl font-extrabold">{formatPrice(product.price)}</p>
+            {product.stock !== null && (
+              <p
+                data-testid="product-stock"
+                className={soldOut ? "text-sm font-semibold text-destructive" : "text-sm font-medium text-muted-foreground"}
+              >
+                {soldOut ? "Out of stock" : `${product.stock} in stock`}
+              </p>
+            )}
+          </div>
           <Button
             className="w-full rounded-full"
+            disabled={soldOut}
             onClick={() => {
               add(product);
               toast.success(`${product.name} added to cart`);
