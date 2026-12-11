@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from "react";
-import { Send } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { supabase } from "@/integrations/supabase/client";
 
 const contactSchema = z.object({
   name: z.string().trim().min(1, "Please enter your name").max(100),
@@ -16,12 +18,29 @@ const contactSchema = z.object({
 type ContactInput = z.infer<typeof contactSchema>;
 const empty: ContactInput = { name: "", email: "", message: "" };
 
+// Saves one row in public.contact_messages (visitors may only insert; they cannot read messages back).
+async function sendMessage(input: ContactInput) {
+  const { error } = await supabase.from("contact_messages").insert(input);
+  if (error) throw new Error(error.message);
+}
+
 export function ContactSection() {
   const [values, setValues] = useState<ContactInput>(empty);
   const [errors, setErrors] = useState<Partial<Record<keyof ContactInput, string>>>({});
 
+  const mutation = useMutation({
+    mutationFn: sendMessage,
+    onSuccess: () => {
+      setValues(empty);
+      toast.success("Thanks! Your message has been sent.");
+    },
+    onError: () => toast.error("Your message could not be sent. Please try again."),
+  });
+
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
+    // Ignore extra clicks while a message is already being sent.
+    if (mutation.isPending) return;
     const parsed = contactSchema.safeParse(values);
     if (!parsed.success) {
       const next: Partial<Record<keyof ContactInput, string>> = {};
@@ -33,9 +52,7 @@ export function ContactSection() {
       return;
     }
     setErrors({});
-    // Demo only: messages are not stored or sent anywhere yet.
-    setValues(empty);
-    toast.success(`Thanks, ${parsed.data.name}! This is a demo form, so your message was not saved.`);
+    mutation.mutate(parsed.data);
   };
 
   const set = (field: keyof ContactInput) => (value: string) =>
@@ -67,8 +84,9 @@ export function ContactSection() {
             <Textarea id="contact-message" rows={4} value={values.message} maxLength={1000} onChange={(e) => set("message")(e.target.value)} aria-invalid={Boolean(errors.message)} />
             {errors.message && <p className="text-sm text-destructive">{errors.message}</p>}
           </div>
-          <Button type="submit" className="w-full rounded-full">
-            <Send aria-hidden="true" /> Send message
+          <Button type="submit" className="w-full rounded-full" disabled={mutation.isPending}>
+            {mutation.isPending ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Send aria-hidden="true" />}
+            {mutation.isPending ? "Sending…" : "Send message"}
           </Button>
         </form>
       </div>

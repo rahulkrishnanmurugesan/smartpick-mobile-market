@@ -33,7 +33,7 @@ use the editor.
 
 - Data comes from the user's own connected Supabase project through the generated client `@/integrations/supabase/client` (publishable key, RLS; no service role); never enable Lovable Cloud. Why: the user forbids a second database and service-role use.
 - Do not create or alter tables in the user's Supabase unless they ask in that message. Why: they manage `public.products` themselves.
-- The contact form is demo-only (no storage) until the user asks for a table. Why: they declined a contact messages table.
+- The contact form inserts into `public.contact_messages` from the browser (insert-only RLS; never read it back with `.select()`). Why: visitors must not be able to read messages.
 - Rows from `public.products` pass through `normalizeProduct` in `src/lib/products.ts` before the UI uses them. Why: column names in the user's table may vary.
 - Phone photos are CDN assets under `src/assets/phones/`, used by `src/lib/product-photos.ts` only when a row's `image_url` is empty. Why: the user declined writing image links into `public.products`.
 - Cart maths lives in pure functions in `src/lib/cart.ts`, tested in `src/test/cart.test.ts`; the cart is in-memory only. Why: demo scope, no checkout.
