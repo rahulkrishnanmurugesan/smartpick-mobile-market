@@ -14,7 +14,49 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      products: {
+        Row: {
+          brand: string
+          created_at: string | null
+          description: string | null
+          id: string
+          image_url: string | null
+          is_active: boolean | null
+          name: string
+          price: number | null
+          ram: string | null
+          stock: number | null
+          storage: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          brand: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean | null
+          name: string
+          price?: number | null
+          ram?: string | null
+          stock?: number | null
+          storage?: string | null
+        }
+        Update: {
+          brand?: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean | null
+          name?: string
+          price?: number | null
+          ram?: string | null
+          stock?: number | null
+          storage?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
