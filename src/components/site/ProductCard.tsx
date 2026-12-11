@@ -49,14 +49,18 @@ export function ProductCard({ product }: { product: Product }) {
         </dl>
 
         <div className="mt-auto flex flex-col gap-3 pt-1">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <p className="text-xl font-extrabold">{formatPrice(product.price)}</p>
             {product.stock !== null && (
               <p
                 data-testid="product-stock"
-                className={soldOut ? "text-sm font-semibold text-destructive" : "text-sm font-medium text-muted-foreground"}
+                className={
+                  soldOut
+                    ? "rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-semibold text-destructive"
+                    : "rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary"
+                }
               >
-                {soldOut ? "Out of stock" : `${product.stock} in stock`}
+                {soldOut ? "Out of Stock" : `In Stock (${product.stock})`}
               </p>
             )}
           </div>

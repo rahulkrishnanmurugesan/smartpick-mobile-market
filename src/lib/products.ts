@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { getSupabase } from "./supabase";
+import { supabase } from "@/integrations/supabase/client";
 
 export type Product = {
   id: string;
@@ -47,8 +47,14 @@ export function normalizeProduct(row: Row, index: number): Product {
   };
 }
 
+// Reads the active phones from public.products (publishable key; row-level security applies).
 export async function fetchProducts(): Promise<Product[]> {
-  const { data, error } = await getSupabase().from("products").select("*");
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .eq("is_active", true)
+    .order("brand")
+    .order("name");
   if (error) throw new Error(error.message);
   return (data as Row[]).map(normalizeProduct);
 }

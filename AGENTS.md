@@ -31,7 +31,9 @@ use the editor.
 
 ## Project rules
 
-- Data comes from the user's own external Supabase project through `src/lib/supabase.ts` (publishable URL and key only); do not enable Lovable Cloud. Why: the user forbids a second database.
+- Data comes from the user's own connected Supabase project through the generated client `@/integrations/supabase/client` (publishable key, RLS; no service role); never enable Lovable Cloud. Why: the user forbids a second database and service-role use.
+- Do not create or alter tables in the user's Supabase unless they ask in that message. Why: they manage `public.products` themselves.
+- The contact form is demo-only (no storage) until the user asks for a table. Why: they declined a contact messages table.
 - Rows from `public.products` pass through `normalizeProduct` in `src/lib/products.ts` before the UI uses them. Why: column names in the user's table may vary.
 - Cart maths lives in pure functions in `src/lib/cart.ts`, tested in `src/test/cart.test.ts`; the cart is in-memory only. Why: demo scope, no checkout.
 - The homepage is a single route (`src/routes/index.tsx`) made of sections in `src/components/site/`. Why: the user wants no extra pages.
